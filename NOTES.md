@@ -1,0 +1,5 @@
+What broke: `normalize_city` didn't lowercase inputs before checking `CITY_ALIASES`, `min_years` took the highest number (`nums[-1]`) instead of the lowest so `0-2 yrs` and `1-3 years` jobs were filtered out, and `dedupe` was case-sensitive on company, title, and city.
+
+What I changed: lowercased and trimmed `normalize_city`, switched `min_years` to `min(...)`, and keyed `dedupe` on normalized `(company, title, city)` without touching `tests/test_feed.py`. I implemented `search(jobs, city=None, role_contains=None, fresher_only=True)` sorted newest first by `posted_on`, and added a FastAPI `/jobs` endpoint in `jobfeed/api.py` (supporting `city`, `q`/`role_contains`, and `fresher_only`) managed with `uv`.
+
+What I threw away: ignored URL tracking params like `?utm_source=feed` during deduplication.
